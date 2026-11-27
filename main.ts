@@ -350,7 +350,7 @@ const FIXED_DIST_LEN = new Uint8Array(32).fill(5);
 
 // Tunables (work budget, not time: the run must be deterministic).
 const BLOCK_SIZE = 524288;
-const MAX_CHAIN = 512;
+const MAX_CHAIN = 256;
 
 class BitWriter {
   constructor(cap) {
@@ -693,10 +693,10 @@ function parseBlock(data, start, end) {
   const f1 = countFreq(syms1);
   const dyn1 = buildDynamic(f1.litFreq, f1.distFreq);
   let syms = syms1, dyn = dyn1;
-  // Passes 2-3: re-parse under the dynamic code lengths (unused symbols cost
-  // 15), rebuild the table, repeat. Gains decay fast; two refinements is the
-  // useful amount in the time budget.
-  for (let pass = 0; pass < 2 && dyn; pass++) {
+  // Pass 2: re-parse under the dynamic code lengths (unused symbols cost
+  // 15), rebuild the table. A third pass gains ~0.6% for ~5 s CPU; the 60 s
+  // wall needs the margin on a contended host.
+  for (let pass = 0; pass < 1 && dyn; pass++) {
     const litCost = new Float64Array(286);
     const distCost = new Float64Array(30);
     for (let s = 0; s < 286; s++) litCost[s] = dyn.litLengths[s] > 0 ? dyn.litLengths[s] : 15;
